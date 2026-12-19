@@ -1,0 +1,4 @@
+import {pipeline, env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2';
+env.allowLocalModels=false; env.backends.onnx.wasm.numThreads=1;
+let model;
+self.onmessage=async({data})=>{try{if(!model){self.postMessage({kind:'status',text:'Načítám model Whisper Base…'});model=await pipeline('automatic-speech-recognition','onnx-community/whisper-base',{device:'wasm',dtype:'q8',progress_callback:p=>{if(p.status==='progress')self.postMessage({kind:'status',text:'Stahuji model: '+Math.round(p.progress||0)+' %'});}});}self.postMessage({kind:'status',text:'Rozpoznávám českou řeč…'});const r=await model(data.audio,{language:'czech',task:'transcribe',return_timestamps:false});self.postMessage({kind:'result',text:r.text||''});}catch(e){self.postMessage({kind:'error',text:e.message||String(e)});}};
